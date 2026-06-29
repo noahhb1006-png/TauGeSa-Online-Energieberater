@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAUGESA Energieberatung – KI-gestützte Erstberatung</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green-dark:#2d5a1b;
+  --green-mid:#5a8a3a;
+  --green-light:#8aba5e;
+  --green-pale:#c8e6a0;
+  --green-glow:rgba(138,186,94,0.15);
+  --white:#ffffff;
+  --grey-50:#f8f9f6;
+  --grey-100:#f0f2ec;
+  --grey-200:#dde3d5;
+  --grey-300:#b8c4aa;
+  --grey-500:#6b7c5a;
+  --grey-700:#3a4a2e;
+  --grey-900:#1a2614;
+  --text-primary:#1a2614;
+  --text-secondary:#4a5e38;
+  --text-muted:#7a8f68;
+  --shadow-sm:0 1px 3px rgba(45,90,27,0.08);
+  --shadow-md:0 4px 16px rgba(45,90,27,0.12);
+  --shadow-lg:0 12px 40px rgba(45,90,27,0.16);
+  --shadow-xl:0 24px 64px rgba(45,90,27,0.2);
+  --radius-sm:8px;
+  --radius-md:16px;
+  --radius-lg:24px;
+  --radius-xl:32px;
+  --transition:0.3s cubic-bezier(0.4,0,0.2,1);
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  background:var(--white);
+  color:var(--text-primary);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:16px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(255,255,255,0.85);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(45,90,27,0.08);
+  transition:var(--transition);
+}
+nav.scrolled{
+  padding:12px 40px;
+  background:rgba(255,255,255,0.95);
+  box-shadow:var(--shadow-sm);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:12px;
+  text-decoration:none;
+  opacity:0;
+  animation:fadeInDown 0.8s 0.2s forwards;
+}
+.nav-logo img{height:44px;width:auto;object-fit:contain}
+.nav-logo-svg{height:44px;width:auto}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{
+  font-size:0.875rem;font-weight:500;
+  color:var(--text-secondary);text-decoration:none;
+  transition:var(--transition);letter-spacing:0.01em;
+}
+.nav-links a:hover{color:var(--green-dark)}
+.nav-cta{
+  background:var(--green-dark);color:var(--white);
+  border:none;border-radius:100px;
+  padding:10px 24px;font-size:0.875rem;font-weight:600;
+  cursor:pointer;transition:var(--transition);
+  letter-spacing:0.01em;
+}
+.nav-cta:hover{background:var(--green-mid);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+/* HERO */
+#hero{
+  position:relative;min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  overflow:hidden;
+  background:linear-gradient(160deg,#f8f9f6 0%,#eef4e8 40%,#f0f6ea 100%);
+  padding-top:80px;
+}
+#hero-canvas{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;
+}
+.hero-content{
+  position:relative;z-index:2;
+  text-align:center;
+  max-width:800px;padding:0 24px;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(138,186,94,0.15);
+  border:1px solid rgba(138,186,94,0.3);
+  border-radius:100px;
+  padding:6px 16px;margin-bottom:32px;
+  font-size:0.8rem;font-weight:600;
+  color:var(--green-dark);letter-spacing:0.05em;text-transform:uppercase;
+  opacity:0;animation:fadeInUp 0.8s 0.3s forwards;
+}
+.hero-badge::before{
+  content:'';width:6px;height:6px;border-radius:50%;
+  background:var(--green-light);
+  animation:pulse 2s infinite;
+}
+.hero-title{
+  font-size:clamp(2.5rem,6vw,4.5rem);
+  font-weight:800;line-height:1.08;
+  color:var(--text-primary);
+  margin-bottom:24px;letter-spacing:-0.02em;
+  opacity:0;animation:fadeInUp 0.8s 0.5s forwards;
+}
+.hero-title span{color:var(--green-dark)}
+.hero-subtitle{
+  font-size:clamp(1rem,2vw,1.25rem);
+  color:var(--text-secondary);line-height:1.7;
+  max-width:600px;margin:0 auto 40px;
+  font-weight:400;
+  opacity:0;animation:fadeInUp 0.8s 0.7s forwards;
+}
+.hero-actions{
+  display:flex;gap:16px;justify-content:center;flex-wrap:wrap;
+  opacity:0;animation:fadeInUp 0.8s 0.9s forwards;
+}
+.btn-primary{
+  background:var(--green-dark);color:var(--white);
+  border:none;border-radius:100px;
+  padding:16px 36px;font-size:1rem;font-weight:600;
+  cursor:pointer;transition:var(--transition);
+  letter-spacing:0.01em;display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary:hover{background:var(--green-mid);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.btn-secondary{
+  background:transparent;color:var(--green-dark);
+  border:2px solid var(--green-dark);border-radius:100px;
+  padding:14px 32px;font-size:1rem;font-weight:600;
+  cursor:pointer;transition:var(--transition);letter-spacing:0.01em;
+}
+.btn-secondary:hover{background:var(--green-glow);transform:translateY(-2px)}
+.hero-stats{
+  position:relative;z-index:2;
+  display:flex;gap:48px;justify-content:center;flex-wrap:wrap;
+  margin-top:64px;padding:0 24px;
+  opacity:0;animation:fadeInUp 0.8s 1.1s forwards;
+}
+.hero-stat{text-align:center}
+.hero-stat-value{
+  font-size:2rem;font-weight:800;color:var(--green-dark);
+  letter-spacing:-0.02em;display:block;
+}
+.hero-stat-label{font-size:0.8rem;color:var(--text-muted);margin-top:4px;font-weight:500}
+.hero-divider{
+  position:absolute;bottom:0;left:0;right:0;height:120px;
+  background:linear-gradient(to bottom,transparent,var(--white));
+  z-index:1;pointer-events:none;
+}
+/* SCROLL INDICATOR */
+.scroll-hint{
+  position:absolute;bottom:40px;left:50%;transform:translateX(-50%);
+  z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;animation:fadeIn 1s 1.5s forwards;
+}
+.scroll-hint span{font-size:0.75rem;color:var(--text-muted);font-weight:500;letter-spacing:0.05em;text-transform:uppercase}
+.scroll-line{
+  width:1px;height:40px;background:linear-gradient(to bottom,var(--green-light),transparent);
+  animation:scrollPulse 2s infinite;
+}
+/* WIZARD SECTION */
+#wizard-section{
+  background:var(--white);
+  padding:80px 24px 120px;
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;
+}
+.section-eyebrow{
+  font-size:0.8rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--green-mid);margin-bottom:16px;text-align:center;
+}
+.section-title{
+  font-size:clamp(2rem,4vw,3rem);font-weight:800;
+  color:var(--text-primary);text-align:center;
+  margin-bottom:16px;letter-spacing:-0.02em;line-height:1.15;
+}
+.section-subtitle{
+  font-size:1.05rem;color:var(--text-secondary);
+  text-align:center;max-width:560px;margin:0 auto 64px;line-height:1.7;
+}
+.wizard-container{
+  width:100%;max-width:760px;
+  background:var(--white);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow-xl);
+  border:1px solid var(--grey-200);
+  overflow:hidden;
+}
+/* PROGRESS BAR */
+.wizard-progress{
+  padding:32px 40px 0;
+  background:var(--grey-50);
+  border-bottom:1px solid var(--grey-100);
+}
+.progress-bar-track{
+  height:4px;background:var(--grey-200);border-radius:2px;margin-bottom:24px;
+}
+.progress-bar-fill{
+  height:4px;background:linear-gradient(90deg,var(--green-mid),var(--green-light));
+  border-radius:2px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1);
+  width:16.6%;
+}
+.wizard-steps-labels{
+  display:flex;justify-content:space-between;padding-bottom:24px;
+  overflow-x:auto;gap:8px;
+}
+.step-label{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  font-size:0.7rem;font-weight:600;color:var(--grey-300);
+  letter-spacing:0.04em;text-transform:uppercase;
+  white-space:nowrap;transition:var(--transition);flex:1;
+}
+.step-label.active{color:var(--green-dark)}
+.step-label.done{color:var(--green-mid)}
+.step-dot{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--grey-200);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.7rem;font-weight:700;color:var(--grey-300);
+  transition:var(--transition);flex-shrink:0;
+}
+.step-label.active .step-dot{background:var(--green-dark);color:var(--white)}
+.step-label.done .step-dot{background:var(--green-mid);color:var(--white)}
+/* WIZARD CONTENT */
+.wizard-body{padding:48px 40px 40px}
+.wizard-step{display:none}
+.wizard-step.active{display:block;animation:fadeInUp 0.4s ease both}
+.step-heading{
+  font-size:1.5rem;font-weight:800;color:var(--text-primary);
+  margin-bottom:8px;letter-spacing:-0.01em;
+}
+.step-subheading{
+  font-size:0.95rem;color:var(--text-muted);margin-bottom:36px;line-height:1.6;
+}
+/* FORM ELEMENTS */
+.form-grid{display:grid;gap:20px}
+.form-grid-2{grid-template-columns:1fr 1fr}
+.form-group{display:flex;flex-direction:column;gap:8px}
+.form-label{font-size:0.85rem;font-weight:600;color:var(--text-secondary);letter-spacing:0.01em}
+.form-select,.form-input{
+  appearance:none;-webkit-appearance:none;
+  background:var(--grey-50);border:1.5px solid var(--grey-200);
+  border-radius:var(--radius-sm);
+  padding:12px 16px;font-size:0.95rem;font-family:inherit;
+  color:var(--text-primary);transition:var(--transition);
+  outline:none;width:100%;
+}
+.form-select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7c5a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+  padding-right:40px;cursor:pointer;
+}
+.form-select:focus,.form-input:focus{
+  border-color:var(--green-mid);background:var(--white);
+  box-shadow:0 0 0 3px rgba(90,138,58,0.1);
+}
+/* SLIDER */
+.slider-group{display:flex;flex-direction:column;gap:12px}
+.slider-header{display:flex;justify-content:space-between;align-items:center}
+.slider-value{
+  font-size:1.2rem;font-weight:800;color:var(--green-dark);
+  min-width:80px;text-align:right;
+}
+.range-slider{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:6px;
+  background:linear-gradient(to right,var(--green-mid) 0%,var(--green-mid) 50%,var(--grey-200) 50%,var(--grey-200) 100%);
+  border-radius:3px;outline:none;cursor:pointer;
+}
+.range-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--white);border:3px solid var(--green-dark);
+  box-shadow:var(--shadow-md);cursor:pointer;
+  transition:var(--transition);
+}
+.range-slider::-webkit-slider-thumb:hover{transform:scale(1.2)}
+.slider-labels{display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-muted)}
+/* RADIO CARDS */
+.radio-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.radio-card{
+  position:relative;cursor:pointer;
+}
+.radio-card input{position:absolute;opacity:0;width:0;height:0}
+.radio-card-body{
+  border:2px solid var(--grey-200);border-radius:var(--radius-md);
+  padding:16px 12px;text-align:center;
+  transition:var(--transition);background:var(--grey-50);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.radio-card-icon{font-size:1.75rem;line-height:1}
+.radio-card-label{font-size:0.8rem;font-weight:600;color:var(--text-secondary);line-height:1.3}
+.radio-card input:checked + .radio-card-body{
+  border-color:var(--green-dark);background:var(--green-glow);
+}
+.radio-card input:checked + .radio-card-body .radio-card-label{color:var(--green-dark)}
+.radio-card-body:hover{border-color:var(--green-light);background:var(--white)}
+/* CHECKBOX CARDS */
+.checkbox-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checkbox-card{position:relative;cursor:pointer}
+.checkbox-card input{position:absolute;opacity:0;width:0;height:0}
+.checkbox-card-body{
+  border:2px solid var(--grey-200);border-radius:var(--radius-sm);
+  padding:14px 16px;display:flex;align-items:center;gap:12px;
+  transition:var(--transition);background:var(--grey-50);
+}
+.checkbox-icon{font-size:1.2rem;flex-shrink:0}
+.checkbox-text{font-size:0.85rem;font-weight:500;color:var(--text-secondary);line-height:1.3}
+.checkbox-card input:checked + .checkbox-card-body{
+  border-color:var(--green-dark);background:var(--green-glow);
+}
+.checkbox-card input:checked + .checkbox-card-body .checkbox-text{color:var(--green-dark)}
+.checkbox-card-body:hover{border-color:var(--green-light)}
+/* WIZARD NAV */
+.wizard-footer{
+  padding:24px 40px 40px;
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--grey-100);
+  background:var(--grey-50);
+}
+.wizard-step-counter{font-size:0.8rem;color:var(--text-muted);font-weight:500}
+.wizard-nav-btns{display:flex;gap:12px}
+.btn-wizard-back{
+  background:var(--white);border:1.5px solid var(--grey-200);
+  border-radius:100px;padding:12px 24px;
+  font-size:0.9rem;font-weight:600;color:var(--text-secondary);
+  cursor:pointer;transition:var(--transition);
+}
+.btn-wizard-back:hover{border-color:var(--grey-300);background:var(--grey-50)}
+.btn-wizard-next{
+  background:var(--green-dark);color:var(--white);
+  border:none;border-radius:100px;
+  padding:12px 28px;font-size:0.9rem;font-weight:600;
+  cursor:pointer;transition:var(--transition);
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn-wizard-next:hover{background:var(--green-mid);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+/* LOADING SCREEN */
+#loading-screen{
+  display:none;position:fixed;inset:0;z-index:2000;
+  background:var(--white);
+  flex-direction:column;align-items:center;justify-content:center;
+  gap:32px;
+}
+#loading-screen.visible{display:flex}
+.loading-icon{
+  width:100px;height:100px;position:relative;
+}
+.loading-ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:3px solid transparent;
+  border-top-color:var(--green-dark);
+  animation:spin 1s linear infinite;
+}
+.loading-ring:nth-child(2){
+  inset:8px;border-top-color:var(--green-mid);
+  animation-duration:1.5s;animation-direction:reverse;
+}
+.loading-ring:nth-child(3){
+  inset:16px;border-top-color:var(--green-light);
+  animation-duration:2s;
+}
+.loading-house{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-size:1.5rem;
+}
+.loading-title{
+  font-size:1.5rem;font-weight:800;color:var(--text-primary);
+  letter-spacing:-0.01em;
+}
+.loading-subtitle{font-size:0.9rem;color:var(--text-muted);text-align:center}
+.loading-steps{display:flex;flex-direction:column;gap:8px;width:360px;max-width:90vw}
+.loading-step-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;border-radius:var(--radius-sm);
+  background:var(--grey-50);border:1px solid var(--grey-100);
+  font-size:0.85rem;font-weight:500;color:var(--text-secondary);
+  opacity:0;transition:var(--transition);
+}
+.loading-step-item.done{
+  opacity:1;color:var(--green-dark);
+  background:var(--green-glow);border-color:rgba(90,138,58,0.2);
+}
+.loading-step-item.active{opacity:1}
+.loading-check{
+  width:18px;height:18px;border-radius:50%;
+  background:var(--grey-200);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.65rem;transition:var(--transition);
+}
+.loading-step-item.done .loading-check{background:var(--green-mid);color:white}
+.loading-step-item.active .loading-check{background:var(--grey-300)}
+/* RESULTS SECTION */
+#results-section{
+  display:none;padding:40px 24px 120px;
+  background:linear-gradient(180deg,var(--grey-50) 0%,var(--white) 100%);
+}
+#results-section.visible{display:block}
+.results-container{max-width:1000px;margin:0 auto}
+.results-header{text-align:center;margin-bottom:64px}
+.results-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(90,138,58,0.1);border:1px solid rgba(90,138,58,0.2);
+  border-radius:100px;padding:6px 16px;margin-bottom:24px;
+  font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--green-mid);
+}
+/* RESULTS GRID */
+.results-hero-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px;
+}
+.result-card{
+  background:var(--white);border-radius:var(--radius-lg);
+  border:1px solid var(--grey-200);
+  padding:32px;box-shadow:var(--shadow-sm);
+  transition:var(--transition);
+}
+.result-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.result-card.featured{
+  background:linear-gradient(135deg,var(--green-dark) 0%,var(--green-mid) 100%);
+  border-color:transparent;color:var(--white);
+}
+.card-eyebrow{
+  font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--text-muted);margin-bottom:16px;
+}
+.result-card.featured .card-eyebrow{color:rgba(255,255,255,0.7)}
+.card-label{
+  font-size:0.9rem;font-weight:500;color:var(--text-secondary);
+  margin-bottom:8px;
+}
+.result-card.featured .card-label{color:rgba(255,255,255,0.8)}
+/* EFFICIENCY GAUGE */
+.gauge-container{display:flex;flex-direction:column;align-items:center;gap:16px}
+.gauge-canvas-wrapper{position:relative;display:inline-block}
+#gaugeCanvas{display:block}
+.gauge-class-label{
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  font-size:2.5rem;font-weight:900;color:var(--green-dark);
+  letter-spacing:-0.03em;line-height:1;
+}
+.result-card.featured .gauge-class-label{color:var(--white)}
+.gauge-score-label{
+  font-size:0.85rem;font-weight:500;color:var(--text-muted);text-align:center;
+}
+/* HEAT LOSS BARS */
+.heat-loss-list{display:flex;flex-direction:column;gap:14px}
+.heat-loss-item{display:flex;flex-direction:column;gap:6px}
+.heat-loss-header{display:flex;justify-content:space-between;align-items:center}
+.heat-loss-name{font-size:0.85rem;font-weight:600;color:var(--text-primary)}
+.heat-loss-pct{font-size:0.85rem;font-weight:700;color:var(--text-secondary)}
+.heat-loss-track{height:8px;background:var(--grey-100);border-radius:4px;overflow:hidden}
+.heat-loss-bar{height:8px;border-radius:4px;transition:width 1s cubic-bezier(0.4,0,0.2,1)}
+/* RECOMMENDATIONS */
+.recommendations-grid{display:flex;flex-direction:column;gap:16px;margin-bottom:32px}
+.rec-card{
+  background:var(--white);border-radius:var(--radius-md);
+  border:1px solid var(--grey-200);
+  padding:24px 28px;display:flex;gap:20px;align-items:flex-start;
+  box-shadow:var(--shadow-sm);transition:var(--transition);cursor:default;
+}
+.rec-card:hover{box-shadow:var(--shadow-md);border-color:var(--grey-300)}
+.rec-priority{
+  width:36px;height:36px;border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.75rem;font-weight:800;flex-shrink:0;
+  letter-spacing:0.03em;text-transform:uppercase;
+}
+.priority-hoch{background:rgba(220,80,60,0.1);color:#c0392b}
+.priority-mittel{background:rgba(230,160,40,0.1);color:#c77c00}
+.priority-niedrig{background:rgba(90,138,58,0.1);color:var(--green-dark)}
+.rec-content{flex:1}
+.rec-title{font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:4px}
+.rec-desc{font-size:0.875rem;color:var(--text-secondary);line-height:1.6;margin-bottom:12px}
+.rec-meta{display:flex;gap:16px;flex-wrap:wrap}
+.rec-meta-item{
+  font-size:0.78rem;font-weight:600;
+  padding:4px 10px;border-radius:100px;
+  background:var(--grey-50);border:1px solid var(--grey-200);
+  color:var(--text-secondary);
+}
+/* SUBSIDY CARDS */
+.subsidy-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px}
+.subsidy-card{
+  background:var(--white);border-radius:var(--radius-md);
+  border:1px solid var(--grey-200);padding:24px;
+  box-shadow:var(--shadow-sm);
+}
+.subsidy-logo{
+  width:40px;height:40px;border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;margin-bottom:12px;
+}
+.subsidy-kfw{background:rgba(0,80,180,0.08)}
+.subsidy-bafa{background:rgba(45,90,27,0.08)}
+.subsidy-title{font-size:0.95rem;font-weight:700;color:var(--text-primary);margin-bottom:6px}
+.subsidy-desc{font-size:0.82rem;color:var(--text-secondary);line-height:1.6}
+/* SUMMARY CARDS ROW */
+.summary-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px}
+.summary-card{
+  background:var(--white);border-radius:var(--radius-md);
+  border:1px solid var(--grey-200);padding:24px;
+  text-align:center;box-shadow:var(--shadow-sm);
+}
+.summary-card-icon{font-size:2rem;margin-bottom:12px}
+.summary-card-value{font-size:1.75rem;font-weight:800;color:var(--green-dark);letter-spacing:-0.02em;margin-bottom:4px}
+.summary-card-label{font-size:0.8rem;color:var(--text-muted);font-weight:500}
+/* CTA CARD */
+.cta-card{
+  background:linear-gradient(135deg,var(--green-dark),var(--green-mid));
+  border-radius:var(--radius-xl);padding:48px;
+  text-align:center;color:var(--white);
+  box-shadow:var(--shadow-xl);
+}
+.cta-card h2{font-size:2rem;font-weight:800;margin-bottom:12px;letter-spacing:-0.01em}
+.cta-card p{opacity:0.85;line-height:1.7;max-width:480px;margin:0 auto 32px;font-size:1rem}
+.cta-card-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-white{
+  background:var(--white);color:var(--green-dark);
+  border:none;border-radius:100px;padding:14px 32px;
+  font-size:0.95rem;font-weight:700;cursor:pointer;transition:var(--transition);
+}
+.btn-white:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.btn-outline-white{
+  background:transparent;color:var(--white);
+  border:2px solid rgba(255,255,255,0.5);border-radius:100px;
+  padding:12px 28px;font-size:0.95rem;font-weight:600;
+  cursor:pointer;transition:var(--transition);
+}
+.btn-outline-white:hover{border-color:var(--white);background:rgba(255,255,255,0.1)}
+/* URGENCY BADGE */
+.urgency-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:32px}
+.urgency-label{font-size:0.9rem;font-weight:600;color:var(--text-secondary)}
+.urgency-badge{
+  padding:8px 20px;border-radius:100px;
+  font-size:0.85rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;
+}
+.urgency-hoch{background:rgba(220,80,60,0.12);color:#c0392b;border:1.5px solid rgba(220,80,60,0.2)}
+.urgency-mittel{background:rgba(230,160,40,0.12);color:#c77c00;border:1.5px solid rgba(230,160,40,0.2)}
+.urgency-niedrig{background:rgba(90,138,58,0.12);color:var(--green-dark);border:1.5px solid rgba(90,138,58,0.2)}
+/* DISCLAIMER */
+.disclaimer-box{
+  background:var(--grey-50);border:1px solid var(--grey-200);
+  border-radius:var(--radius-md);padding:20px 24px;margin-top:32px;
+  font-size:0.78rem;color:var(--text-muted);line-height:1.7;
+}
+.disclaimer-box strong{color:var(--text-secondary)}
+/* FOOTER */
+footer{
+  background:var(--grey-900);color:rgba(255,255,255,0.7);
+  padding:64px 40px 40px;
+}
+.footer-grid{
+  max-width:1100px;margin:0 auto;
+  display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px;
+  margin-bottom:48px;
+}
+.footer-brand{display:flex;flex-direction:column;gap:16px}
+.footer-logo-area{display:flex;align-items:center;gap:10px}
+.footer-logo-text{font-size:1.2rem;font-weight:800;color:var(--white);letter-spacing:-0.01em}
+.footer-tagline{font-size:0.85rem;line-height:1.7;max-width:300px}
+.footer-col h4{font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:16px}
+.footer-col a{display:block;font-size:0.875rem;color:rgba(255,255,255,0.6);text-decoration:none;margin-bottom:10px;transition:var(--transition)}
+.footer-col a:hover{color:var(--green-light)}
+.footer-bottom{
+  max-width:1100px;margin:0 auto;
+  padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+  font-size:0.78rem;color:rgba(255,255,255,0.35);
+}
+.footer-disclaimer{
+  font-size:0.75rem;color:rgba(255,255,255,0.3);
+  line-height:1.6;max-width:700px;margin-top:24px;
+  border-top:1px solid rgba(255,255,255,0.06);
+  padding-top:24px;
+  max-width:1100px;margin-left:auto;margin-right:auto;
+}
+/* ANIMATIONS */
+@keyframes fadeInUp{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeInDown{
+  from{opacity:0;transform:translateY(-16px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeIn{
+  from{opacity:0}to{opacity:1}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{
+  0%,100%{opacity:1}
+  50%{opacity:0.4}
+}
+@keyframes scrollPulse{
+  0%{opacity:0;transform:scaleY(0);transform-origin:top}
+  50%{opacity:1}
+  100%{opacity:0;transform:scaleY(1);transform-origin:top}
+}
+/* REVEAL ON SCROLL */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+/* RESPONSIVE */
+@media(max-width:768px){
+  nav{padding:14px 20px}
+  .nav-links{display:none}
+  .results-hero-grid,.form-grid-2,.summary-cards,.subsidy-grid,.checkbox-cards{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .wizard-body{padding:32px 24px 24px}
+  .wizard-footer{padding:20px 24px 32px}
+  .wizard-progress{padding:24px 24px 0}
+  .cta-card{padding:32px 24px}
+  .hero-stats{gap:24px}
+  .radio-cards{grid-template-columns:repeat(2,1fr)}
+}
+/* EXECUTIVE SUMMARY */
+.exec-summary{
+  background:var(--white);border:1px solid var(--grey-200);
+  border-radius:var(--radius-lg);padding:32px;
+  margin-bottom:32px;box-shadow:var(--shadow-sm);
+}
+.exec-summary h3{
+  font-size:1.2rem;font-weight:800;color:var(--text-primary);
+  margin-bottom:16px;letter-spacing:-0.01em;
+}
+.exec-summary p{
+  font-size:0.925rem;color:var(--text-secondary);
+  line-height:1.75;margin-bottom:12px;
+}
+.exec-summary p:last-child{margin-bottom:0}
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav id="main-nav">
+  <a href="#" class="nav-logo" id="nav-logo">
+    <!-- SVG replica shown by default; hidden if real logo.png loads -->
+    <svg id="logo-svg-primary" class="nav-logo-svg" viewBox="0 0 225 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="hsh" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="rgba(45,90,27,0.18)"/>
+        </filter>
+      </defs>
+      <!-- Subtle background circle arc (partial, upper-left) -->
+      <path d="M 5 52 A 36 36 0 0 1 50 8" stroke="#a8c87a" stroke-width="1" opacity="0.35" stroke-linecap="round"/>
+      <!-- House panels group with shadow -->
+      <g filter="url(#hsh)">
+        <!-- ROOF: left large panel (pale green) -->
+        <polygon points="2,27 25,2 35,27" fill="#c6e89e"/>
+        <!-- ROOF: right smaller panel (dark green — the peak) -->
+        <polygon points="25,2 48,27 35,27" fill="#2d5a1b"/>
+        <!-- BODY: left column top rect (very pale green) -->
+        <rect x="2" y="27" width="15" height="13" fill="#d0ecaa"/>
+        <!-- BODY: left column bottom rect (light-medium green) -->
+        <rect x="2" y="40" width="15" height="13" fill="#9cc86a"/>
+        <!-- BODY: right section upper triangle (dark green) -->
+        <polygon points="17,27 48,27 48,53" fill="#2d5a1b"/>
+        <!-- BODY: right section lower triangle (medium green) -->
+        <polygon points="17,27 48,53 17,53" fill="#4e7e2e"/>
+      </g>
+      <!-- White dividing lines -->
+      <line x1="25" y1="2" x2="35" y2="27" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="17" y1="27" x2="17" y2="53" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="2" y1="40" x2="17" y2="40" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="17" y1="27" x2="48" y2="53" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- Text: TAU (dark) + GESA (light) -->
+      <text y="32" font-family="Inter,system-ui,-apple-system,sans-serif" font-weight="800" font-size="22" letter-spacing="2">
+        <tspan x="57" fill="#2d5a1b">TAU</tspan><tspan fill="#8aba5e">GESA</tspan>
+      </text>
+      <!-- Text: ENERGIEBERATUNG -->
+      <text x="58" y="46" font-family="Inter,system-ui,-apple-system,sans-serif" font-weight="500" font-size="7" letter-spacing="4.2" fill="#8aba5e">ENERGIEBERATUNG</text>
+    </svg>
+    <!-- Real logo image (replaces SVG when logo.png is present in same folder) -->
+    <img src="logo.png" alt="TAUGESA Energieberatung"
+         style="display:none;height:44px;width:auto;object-fit:contain"
+         id="logo-img"
+         onload="this.style.display='block';document.getElementById('logo-svg-primary').style.display='none'">
+  </a>
+  <div class="nav-links">
+    <a href="#wizard-section">Beratung starten</a>
+    <a href="#results-section">Ergebnisse</a>
+    <a href="mailto:info@taugesa.de">Kontakt</a>
+  </div>
+  <button class="nav-cta" onclick="scrollToWizard()">Jetzt analysieren →</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">KI-gestützte Energieberatung · Hochtaunuskreis</div>
+    <h1 class="hero-title">Ihr Gebäude.<br><span>Intelligent analysiert.</span></h1>
+    <p class="hero-subtitle">Die erste vollautomatische Energieerstberatung für Wohngebäude im Hochtaunuskreis – präzise, schnell, kostenlos.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="scrollToWizard()">Kostenlos analysieren →</button>
+      <button class="btn-secondary" onclick="document.getElementById('wizard-section').scrollIntoView({behavior:'smooth'})">Mehr erfahren</button>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><span class="hero-stat-value">87%</span><div class="hero-stat-label">Einsparpotenzial erkannt</div></div>
+    <div class="hero-stat"><span class="hero-stat-value">< 5 Min</span><div class="hero-stat-label">Bis zum Ergebnis</div></div>
+    <div class="hero-stat"><span class="hero-stat-value">100%</span><div class="hero-stat-label">Kostenlos & anonym</div></div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scrollen</span>
+    <div class="scroll-line"></div>
+  </div>
+  <div class="hero-divider"></div>
+</section>
+
+<!-- WIZARD SECTION -->
+<section id="wizard-section">
+  <div class="section-eyebrow">KI-Energieanalyse</div>
+  <h2 class="section-title">Starten Sie Ihre kostenlose<br>Erstberatung</h2>
+  <p class="section-subtitle">Beantworten Sie 6 einfache Fragen zu Ihrem Gebäude – unsere KI erstellt sofort Ihren persönlichen Energiebericht.</p>
+
+  <div class="wizard-container reveal" id="wizard-container">
+    <div class="wizard-progress">
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="progress-fill"></div></div>
+      <div class="wizard-steps-labels" id="steps-labels">
+        <div class="step-label active" data-step="0"><div class="step-dot">1</div><span>Gebäude</span></div>
+        <div class="step-label" data-step="1"><div class="step-dot">2</div><span>Heizung</span></div>
+        <div class="step-label" data-step="2"><div class="step-dot">3</div><span>Verbrauch</span></div>
+        <div class="step-label" data-step="3"><div class="step-dot">4</div><span>Hülle</span></div>
+        <div class="step-label" data-step="4"><div class="step-dot">5</div><span>PV &amp; Solar</span></div>
+        <div class="step-label" data-step="5"><div class="step-dot">6</div><span>Ziele</span></div>
+      </div>
+    </div>
+
+    <div class="wizard-body">
+      <!-- STEP 1 -->
+      <div class="wizard-step active" id="step-0">
+        <h2 class="step-heading">Ihr Gebäudeprofil</h2>
+        <p class="step-subheading">Grundlegende Informationen zu Ihrem Gebäude helfen uns, eine präzise Ersteinschätzung zu erstellen.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Gebäudetyp</label>
+            <div class="radio-cards" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+              <label class="radio-card"><input type="radio" name="buildingType" value="EFH" checked><div class="radio-card-body"><div class="radio-card-icon">🏠</div><div class="radio-card-label">Einfamilien­haus</div></div></label>
+              <label class="radio-card"><input type="radio" name="buildingType" value="DHH"><div class="radio-card-body"><div class="radio-card-icon">🏘️</div><div class="radio-card-label">Doppelhaus­hälfte</div></div></label>
+              <label class="radio-card"><input type="radio" name="buildingType" value="RH"><div class="radio-card-body"><div class="radio-card-icon">🏚️</div><div class="radio-card-label">Reihenhaus</div></div></label>
+              <label class="radio-card"><input type="radio" name="buildingType" value="MFH"><div class="radio-card-body"><div class="radio-card-icon">🏢</div><div class="radio-card-label">Mehrfamilien­haus</div></div></label>
+              <label class="radio-card"><input type="radio" name="buildingType" value="WEG"><div class="radio-card-body"><div class="radio-card-icon">🏗️</div><div class="radio-card-label">WEG (Wohnungs­eigentümer­gem.)</div></div></label>
+              <label class="radio-card"><input type="radio" name="buildingType" value="IND"><div class="radio-card-body"><div class="radio-card-icon">🏭</div><div class="radio-card-label">Industrie­gebäude</div></div></label>
+              <label class="radio-card"><input type="radio" name="buildingType" value="KOM"><div class="radio-card-body"><div class="radio-card-icon">🏛️</div><div class="radio-card-label">Kommunal / Nichtwohn­gebäude</div></div></label>
+            </div>
+          </div>
+          <div class="form-group slider-group">
+            <div class="slider-header">
+              <label class="form-label">Baujahr</label>
+              <span class="slider-value" id="yearVal">1980</span>
+            </div>
+            <input type="range" class="range-slider" id="constructionYear" min="1900" max="2026" value="1980" oninput="updateSlider(this,'yearVal','')">
+            <div class="slider-labels"><span>1900</span><span>1960</span><span>1995</span><span>2026</span></div>
+          </div>
+          <div class="form-grid form-grid-2">
+            <div class="form-group slider-group">
+              <div class="slider-header">
+                <label class="form-label">Wohnfläche</label>
+                <span class="slider-value" id="areaVal">160 m²</span>
+              </div>
+              <input type="range" class="range-slider" id="livingArea" min="40" max="600" value="160" oninput="updateSlider(this,'areaVal',' m²')">
+              <div class="slider-labels"><span>40</span><span>150</span><span>300</span><span>600+</span></div>
+            </div>
+            <div class="form-group slider-group">
+              <div class="slider-header">
+                <label class="form-label">Stockwerke</label>
+                <span class="slider-value" id="floorsVal">2</span>
+              </div>
+              <input type="range" class="range-slider" id="floors" min="1" max="6" value="2" oninput="updateSlider(this,'floorsVal','')">
+              <div class="slider-labels"><span>1</span><span>2</span><span>4</span><span>6+</span></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Durchgeführte Sanierungen (Mehrfachauswahl)</label>
+            <div class="checkbox-cards">
+              <label class="checkbox-card"><input type="checkbox" name="renovation" value="roof"><div class="checkbox-card-body"><span class="checkbox-icon">🏗️</span><span class="checkbox-text">Dach / Dämmung</span></div></label>
+              <label class="checkbox-card"><input type="checkbox" name="renovation" value="facade"><div class="checkbox-card-body"><span class="checkbox-icon">🧱</span><span class="checkbox-text">Fassade gedämmt</span></div></label>
+              <label class="checkbox-card"><input type="checkbox" name="renovation" value="windows"><div class="checkbox-card-body"><span class="checkbox-icon">🪟</span><span class="checkbox-text">Fenster erneuert</span></div></label>
+              <label class="checkbox-card"><input type="checkbox" name="renovation" value="heating"><div class="checkbox-card-body"><span class="checkbox-icon">🔥</span><span class="checkbox-text">Heizung erneuert</span></div></label>
+              <label class="checkbox-card"><input type="checkbox" name="renovation" value="basement"><div class="checkbox-card-body"><span class="checkbox-icon">⬇️</span><span class="checkbox-text">Keller gedämmt</span></div></label>
+              <label class="checkbox-card"><input type="checkbox" name="renovation" value="none"><div class="checkbox-card-body"><span class="checkbox-icon">❌</span><span class="checkbox-text">Keine Sanierung</span></div></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="wizard-step" id="step-1">
+        <h2 class="step-heading">Ihr Heizsystem</h2>
+        <p class="step-subheading">Das Heizungssystem hat den größten Einfluss auf Energieverbrauch und CO₂-Emissionen.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Heizungsart</label>
+            <div class="radio-cards">
+              <label class="radio-card"><input type="radio" name="heatingType" value="gas" checked><div class="radio-card-body"><div class="radio-card-icon">🔵</div><div class="radio-card-label">Erdgas</div></div></label>
+              <label class="radio-card"><input type="radio" name="heatingType" value="oil"><div class="radio-card-body"><div class="radio-card-icon">🛢️</div><div class="radio-card-label">Heizöl</div></div></label>
+              <label class="radio-card"><input type="radio" name="heatingType" value="heatpump"><div class="radio-card-body"><div class="radio-card-icon">💚</div><div class="radio-card-label">Wärme­pumpe</div></div></label>
+              <label class="radio-card"><input type="radio" name="heatingType" value="district"><div class="radio-card-body"><div class="radio-card-icon">🏭</div><div class="radio-card-label">Fernwärme</div></div></label>
+              <label class="radio-card"><input type="radio" name="heatingType" value="electric"><div class="radio-card-body"><div class="radio-card-icon">⚡</div><div class="radio-card-label">Elektro­heizung</div></div></label>
+              <label class="radio-card"><input type="radio" name="heatingType" value="pellet"><div class="radio-card-body"><div class="radio-card-icon">🪵</div><div class="radio-card-label">Pellet / Biomasse</div></div></label>
+            </div>
+          </div>
+          <div class="form-group slider-group">
+            <div class="slider-header">
+              <label class="form-label">Alter der Heizungsanlage</label>
+              <span class="slider-value" id="heatingAgeVal">12 Jahre</span>
+            </div>
+            <input type="range" class="range-slider" id="heatingAge" min="1" max="40" value="12" oninput="updateSlider(this,'heatingAgeVal',' Jahre')">
+            <div class="slider-labels"><span>Neu</span><span>10 J.</span><span>20 J.</span><span>40+ J.</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Warmwassererzeugung</label>
+            <select class="form-select" id="hotWater">
+              <option value="combined">Über Heizung (integriert)</option>
+              <option value="solar">Solarthermie unterstützt</option>
+              <option value="electric">Elektrischer Boiler</option>
+              <option value="heatpump">Warmwasser-Wärmepumpe</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Wie schätzen Sie die Effizienz Ihrer Heizung ein?</label>
+            <div class="radio-cards">
+              <label class="radio-card"><input type="radio" name="heatingEfficiency" value="poor" checked><div class="radio-card-body"><div class="radio-card-icon">🔴</div><div class="radio-card-label">Veraltet, ineffizient</div></div></label>
+              <label class="radio-card"><input type="radio" name="heatingEfficiency" value="medium"><div class="radio-card-body"><div class="radio-card-icon">🟡</div><div class="radio-card-label">Mittel­mäßig</div></div></label>
+              <label class="radio-card"><input type="radio" name="heatingEfficiency" value="good"><div class="radio-card-body"><div class="radio-card-icon">🟢</div><div class="radio-card-label">Modern, effizient</div></div></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="wizard-step" id="step-2">
+        <h2 class="step-heading">Energieverbrauch</h2>
+        <p class="step-subheading">Ihr aktueller Energieverbrauch ist der wichtigste Messwert für die Einsparpotenzialanalyse.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Jahresheizenergie (oder ungefähre Kosten)</label>
+            <div class="radio-cards">
+              <label class="radio-card"><input type="radio" name="energyInput" value="kwh" checked><div class="radio-card-body"><div class="radio-card-icon">⚡</div><div class="radio-card-label">Ich kenne meinen kWh-Verbrauch</div></div></label>
+              <label class="radio-card"><input type="radio" name="energyInput" value="cost"><div class="radio-card-body"><div class="radio-card-icon">💶</div><div class="radio-card-label">Ich kenne meine Heizkosten</div></div></label>
+              <label class="radio-card"><input type="radio" name="energyInput" value="estimate"><div class="radio-card-body"><div class="radio-card-icon">🤔</div><div class="radio-card-label">Ich schätze ungefähr</div></div></label>
+            </div>
+          </div>
+          <div class="form-group slider-group">
+            <div class="slider-header">
+              <label class="form-label">Jährlicher Heizenergieverbrauch</label>
+              <span class="slider-value" id="energyVal">25.000 kWh</span>
+            </div>
+            <input type="range" class="range-slider" id="energyConsumption" min="3000" max="120000" value="25000" step="1000" oninput="updateEnergySlider(this)">
+            <div class="slider-labels"><span>3.000</span><span>20.000</span><span>60.000</span><span>120.000 kWh</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Heizverhalten</label>
+            <div class="radio-cards">
+              <label class="radio-card"><input type="radio" name="heatingBehavior" value="low"><div class="radio-card-body"><div class="radio-card-icon">🧥</div><div class="radio-card-label">Sparsam (18–20°C)</div></div></label>
+              <label class="radio-card"><input type="radio" name="heatingBehavior" value="medium" checked><div class="radio-card-body"><div class="radio-card-icon">😊</div><div class="radio-card-label">Normal (20–22°C)</div></div></label>
+              <label class="radio-card"><input type="radio" name="heatingBehavior" value="high"><div class="radio-card-body"><div class="radio-card-icon">🌡️</div><div class="radio-card-label">Komfort (22–24°C)</div></div></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="wizard-step" id="step-3">
+        <h2 class="step-heading">Gebäudehülle</h2>
+        <p class="step-subheading">Wände, Fenster und Dach bestimmen wie viel Wärme Ihr Gebäude verliert.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Fenster</label>
+            <div class="radio-cards">
+              <label class="radio-card"><input type="radio" name="windows" value="single" checked><div class="radio-card-body"><div class="radio-card-icon">🟥</div><div class="radio-card-label">Einfachverglasung (vor 1980)</div></div></label>
+              <label class="radio-card"><input type="radio" name="windows" value="double_old"><div class="radio-card-body"><div class="radio-card-icon">🟧</div><div class="radio-card-label">Doppelverglasung alt (bis 1995)</div></div></label>
+              <label class="radio-card"><input type="radio" name="windows" value="double_new"><div class="radio-card-body"><div class="radio-card-icon">🟨</div><div class="radio-card-label">Doppelverglasung modern</div></div></label>
+              <label class="radio-card"><input type="radio" name="windows" value="triple"><div class="radio-card-body"><div class="radio-card-icon">🟩</div><div class="radio-card-label">Dreifachverglasung</div></div></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dachdämmung</label>
+            <select class="form-select" id="roofInsulation">
+              <option value="none">Keine Dämmung</option>
+              <option value="thin">Dünne Dämmung (unter 10 cm)</option>
+              <option value="medium">Mittlere Dämmung (10–16 cm)</option>
+              <option value="good">Gute Dämmung (16–24 cm)</option>
+              <option value="excellent">Sehr gute Dämmung (über 24 cm / KfW-Standard)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Außenwanddämmung</label>
+            <select class="form-select" id="facadeInsulation">
+              <option value="none">Keine / nicht vorhanden</option>
+              <option value="wdvs_thin">WDVS dünn (unter 8 cm)</option>
+              <option value="wdvs_medium">WDVS mittel (8–14 cm)</option>
+              <option value="wdvs_good">WDVS stark (über 14 cm)</option>
+              <option value="unknown">Nicht bekannt</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kellerdecke / Bodendämmung</label>
+            <select class="form-select" id="basementInsulation">
+              <option value="none">Nicht gedämmt</option>
+              <option value="partial">Teilweise gedämmt</option>
+              <option value="good">Gut gedämmt</option>
+              <option value="na">Kein Keller / auf Erdreich</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="wizard-step" id="step-4">
+        <h2 class="step-heading">Solar- &amp; PV-Potenzial</h2>
+        <p class="step-subheading">Ermitteln wir das Potenzial für Photovoltaik und erneuerbare Energien auf Ihrem Gebäude.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Dachorientierung (Hauptdachfläche)</label>
+            <div class="radio-cards">
+              <label class="radio-card"><input type="radio" name="roofOrientation" value="south" checked><div class="radio-card-body"><div class="radio-card-icon">☀️</div><div class="radio-card-label">Süd</div></div></label>
+              <label class="radio-card"><input type="radio" name="roofOrientation" value="sw_se"><div class="radio-card-body"><div class="radio-card-icon">🌤️</div><div class="radio-card-label">SW / SO</div></div></label>
+              <label class="radio-card"><input type="radio" name="roofOrientation" value="east_west"><div class="radio-card-body"><div class="radio-card-icon">⛅</div><div class="radio-card-label">Ost / West</div></div></label>
+              <label class="radio-card"><input type="radio" name="roofOrientation" value="north"><div class="radio-card-body"><div class="radio-card-icon">☁️</div><div class="radio-card-label">Nord</div></div></label>
+            </div>
+          </div>
+          <div class="form-group slider-group">
+            <div class="slider-header">
+              <label class="form-label">Verfügbare Dachfläche (geschätzt)</label>
+              <span class="slider-value" id="roofAreaVal">80 m²</span>
+            </div>
+            <input type="range" class="range-slider" id="roofArea" min="10" max="300" value="80" oninput="updateSlider(this,'roofAreaVal',' m²')">
+            <div class="slider-labels"><span>10</span><span>60</span><span>150</span><span>300 m²</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Photovoltaikanlage vorhanden?</label>
+            <div class="radio-cards">
+              <label class="radio-card"><input type="radio" name="pvExisting" value="no" checked><div class="radio-card-body"><div class="radio-card-icon">❌</div><div class="radio-card-label">Nein</div></div></label>
+              <label class="radio-card"><input type="radio" name="pvExisting" value="yes"><div class="radio-card-body"><div class="radio-card-icon">✅</div><div class="radio-card-label">Ja</div></div></label>
+              <label class="radio-card"><input type="radio" name="pvExisting" value="planned"><div class="radio-card-body"><div class="radio-card-icon">📋</div><div class="radio-card-label">In Planung</div></div></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Verschattung des Daches</label>
+            <select class="form-select" id="shading">
+              <option value="none">Keine Verschattung</option>
+              <option value="partial">Teilweise (Bäume, Nachbarbebaung)</option>
+              <option value="heavy">Stark verschattet</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 6 -->
+      <div class="wizard-step" id="step-5">
+        <h2 class="step-heading">Ihre Sanierungsziele</h2>
+        <p class="step-subheading">Was ist Ihnen bei einer möglichen Sanierung am wichtigsten? (Mehrfachauswahl möglich)</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Ihre Hauptziele</label>
+            <div class="checkbox-cards">
+              <label class="checkbox-card"><input type="checkbox" name="goal" value="costs" checked><div class="checkbox-card-body"><span class="checkbox-icon">💰</span><span class="checkbox-text">Energiekosten reduzieren</span></div></label>
+              <label class="checkbox-card"><input type="checkbox" name="goal" value="co2"><div class="checkbox-card-body"><span class="checkbox-icon">🌿</span><span class="checkbox-text">CO₂ reduzieren</span></div></label>
+              <label class="checkbox-card"><input type="checkbox" name="goal" value="heating"><div class="checkbox-card-body"><span class="checkbox-icon">🔄</span><span class="checkbox-text">Heizung modernisieren</span></div></label>
+              <label class="checkbox-card"><input type="checkbox" name="goal" value="value"><div class="checkbox-card-body"><span class="checkbox-icon">📈</span><span class="checkbox-text">Immobilienwert steigern</span></div></label>
+              <label class="checkbox-card"><input type="checkbox" name="goal" value="comfort"><div class="checkbox-card-body"><span class="checkbox-icon">😌</span><span class="checkbox-text">Wohnkomfort verbessern</span></div></label>
+              <label class="checkbox-card"><input type="checkbox" name="goal" value="subsidy"><div class="checkbox-card-body"><span class="checkbox-icon">🏛️</span><span class="checkbox-text">Fördermittel nutzen</span></div></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Geplantes Investitionsbudget</label>
+            <div class="radio-cards">
+              <label class="radio-card"><input type="radio" name="budget" value="low" checked><div class="radio-card-body"><div class="radio-card-icon">💼</div><div class="radio-card-label">Bis 15.000 €</div></div></label>
+              <label class="radio-card"><input type="radio" name="budget" value="medium"><div class="radio-card-body"><div class="radio-card-icon">💰</div><div class="radio-card-label">15.000–50.000 €</div></div></label>
+              <label class="radio-card"><input type="radio" name="budget" value="high"><div class="radio-card-body"><div class="radio-card-icon">💎</div><div class="radio-card-label">Über 50.000 €</div></div></label>
+              <label class="radio-card"><input type="radio" name="budget" value="unknown"><div class="radio-card-body"><div class="radio-card-icon">❓</div><div class="radio-card-label">Noch offen</div></div></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Zeithorizont</label>
+            <select class="form-select" id="timeline">
+              <option value="immediate">Sofort (unter 12 Monate)</option>
+              <option value="short" selected>Kurzfristig (1–3 Jahre)</option>
+              <option value="medium">Mittelfristig (3–5 Jahre)</option>
+              <option value="long">Langfristig (über 5 Jahre)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div><!-- wizard-body -->
+
+    <div class="wizard-footer">
+      <span class="wizard-step-counter" id="step-counter">Schritt 1 von 6</span>
+      <div class="wizard-nav-btns">
+        <button class="btn-wizard-back" id="btn-back" onclick="prevStep()" style="display:none">← Zurück</button>
+        <button class="btn-wizard-next" id="btn-next" onclick="nextStep()">Weiter →</button>
+      </div>
+    </div>
+  </div><!-- wizard-container -->
+</section>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="loading-icon">
+    <div class="loading-ring"></div>
+    <div class="loading-ring"></div>
+    <div class="loading-ring"></div>
+    <div class="loading-house">🏠</div>
+  </div>
+  <div>
+    <div class="loading-title">KI analysiert Ihr Gebäude …</div>
+    <div class="loading-subtitle">Bitte warten – dies dauert nur wenige Sekunden</div>
+  </div>
+  <div class="loading-steps" id="loading-steps">
+    <div class="loading-step-item" id="ls-1"><div class="loading-check">1</div>Gebäudedaten werden ausgewertet</div>
+    <div class="loading-step-item" id="ls-2"><div class="loading-check">2</div>Wärmeverluste werden berechnet</div>
+    <div class="loading-step-item" id="ls-3"><div class="loading-check">3</div>Energieeffizienzklasse wird ermittelt</div>
+    <div class="loading-step-item" id="ls-4"><div class="loading-check">4</div>Sanierungsmaßnahmen werden priorisiert</div>
+    <div class="loading-step-item" id="ls-5"><div class="loading-check">5</div>Fördermittel werden geprüft</div>
+    <div class="loading-step-item" id="ls-6"><div class="loading-check">6</div>Bericht wird generiert</div>
+  </div>
+</div>
+
+<!-- RESULTS SECTION -->
+<section id="results-section">
+  <div class="results-container">
+    <div class="results-header">
+      <div class="results-badge">✓ Analyse abgeschlossen</div>
+      <h2 class="section-title" id="results-title">Ihr Energiebericht</h2>
+      <p class="section-subtitle" id="results-subtitle">Basierend auf Ihren Angaben hat unsere KI folgende Einschätzung erstellt.</p>
+    </div>
+
+    <!-- Executive Summary -->
+    <div class="exec-summary reveal" id="exec-summary">
+      <h3>Zusammenfassung</h3>
+      <p id="summary-text-1"></p>
+      <p id="summary-text-2"></p>
+    </div>
+
+    <!-- Urgency -->
+    <div class="urgency-row reveal" id="urgency-row">
+      <span class="urgency-label">Handlungsbedarf:</span>
+      <span class="urgency-badge" id="urgency-badge"></span>
+    </div>
+
+    <!-- Hero Grid: Gauge + Heat Loss -->
+    <div class="results-hero-grid reveal">
+      <div class="result-card featured">
+        <div class="card-eyebrow">Energieeffizienzklasse</div>
+        <div class="gauge-container">
+          <div class="gauge-canvas-wrapper">
+            <canvas id="gaugeCanvas" width="220" height="140"></canvas>
+            <div class="gauge-class-label" id="gauge-class-label">–</div>
+          </div>
+          <div class="gauge-score-label" id="gauge-score-label"></div>
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="card-eyebrow">Wärmeverluste nach Bauteil</div>
+        <div class="heat-loss-list" id="heat-loss-list"></div>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards reveal" id="summary-cards">
+      <div class="summary-card"><div class="summary-card-icon">💶</div><div class="summary-card-value" id="savings-value">–</div><div class="summary-card-label">Jährl. Einsparung möglich</div></div>
+      <div class="summary-card"><div class="summary-card-icon">🌿</div><div class="summary-card-value" id="co2-value">–</div><div class="summary-card-label">CO₂-Reduktion / Jahr</div></div>
+      <div class="summary-card"><div class="summary-card-icon">☀️</div><div class="summary-card-value" id="pv-value">–</div><div class="summary-card-label">PV-Potenzial</div></div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="reveal">
+      <div class="section-eyebrow" style="margin-bottom:16px">Priorisierte Maßnahmen</div>
+      <div class="recommendations-grid" id="recommendations-list"></div>
+    </div>
+
+    <!-- Subsidy Info -->
+    <div class="reveal">
+      <div class="section-eyebrow" style="margin-bottom:16px;margin-top:48px">Fördermittelhinweise</div>
+      <div class="subsidy-grid">
+        <div class="subsidy-card">
+          <div class="subsidy-logo subsidy-kfw">🏦</div>
+          <div class="subsidy-title">KfW-Bundesförderung</div>
+          <div class="subsidy-desc">BEG-Programme (Bundesförderung für effiziente Gebäude) bieten Zuschüsse und Kredite für Sanierungsmaßnahmen. Typisch: 15–20% Zuschuss auf förderfähige Kosten, bei Worst-Performing-Buildings bis 20% Bonus. Informieren Sie sich auf kfw.de.</div>
+        </div>
+        <div class="subsidy-card">
+          <div class="subsidy-logo subsidy-bafa">🏛️</div>
+          <div class="subsidy-title">BAFA-Förderung</div>
+          <div class="subsidy-desc">Das Bundesamt für Wirtschaft und Ausfuhrkontrolle fördert Einzelmaßnahmen wie Wärmepumpen, Solarthermie und Biomasseanlagen. Zuschüsse bis zu 70% möglich (bei Wärmepumpen-Heizungstausch). Mehr auf bafa.de.</div>
+        </div>
+        <div class="subsidy-card">
+          <div class="subsidy-logo" style="background:rgba(180,80,20,0.08)">🏘️</div>
+          <div class="subsidy-title">Hessische Landesförderung</div>
+          <div class="subsidy-desc">Das Land Hessen bietet ergänzende Programme über die L-Bank und WIBank. Für den Hochtaunuskreis können zusätzliche kommunale Förderprogramme verfügbar sein. Fragen Sie direkt bei der Gemeindeverwaltung nach.</div>
+        </div>
+        <div class="subsidy-card">
+          <div class="subsidy-logo" style="background:rgba(20,80,180,0.08)">⚡</div>
+          <div class="subsidy-title">PV &amp; Stromspeicher</div>
+          <div class="subsidy-desc">Photovoltaikanlagen profitieren vom garantierten Einspeisevergütungssystem (EEG). Stromspeicher können über lokale Stadtwerke oder Banken gefördert werden. Eigenverbrauch reduziert Stromkosten signifikant.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="disclaimer-box reveal">
+      <strong>⚠️ Wichtiger Hinweis:</strong> Diese KI-Erstberatung ersetzt keine zertifizierte Energieberatung nach GEG. Alle Angaben basieren auf Ihren Eingaben und allgemeinen Erfahrungswerten – sie stellen keine verbindliche Rechts-, Finanz- oder Energieberatung dar. Für eine offizielle Energieberatung, förderfähige iSFP-Erstellung oder Fördermittelbeantragung wenden Sie sich bitte an einen zugelassenen Energieberater (dena-Liste, BAFA-Expertenliste). TAUGESA Energieberatung übernimmt keine Haftung für Entscheidungen auf Basis dieser Erstberatung.
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-card reveal" style="margin-top:48px" id="cta-card">
+      <h2>Professionelle Beratung gewünscht?</h2>
+      <p>Unsere zertifizierten Energieberater im Hochtaunuskreis unterstützen Sie beim nächsten Schritt – vom individuellen Sanierungsfahrplan (iSFP) bis zur Fördermittelbeantragung.</p>
+      <div class="cta-card-btns">
+        <button class="btn-white" onclick="window.location.href='mailto:info@taugesa.de?subject=Energieberatung anfragen'">Beratungsgespräch anfragen</button>
+        <button class="btn-outline-white" onclick="window.print()">Bericht drucken / speichern</button>
+      </div>
+    </div>
+  </div><!-- results-container -->
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo-area">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect x="0" y="10" width="14" height="14" fill="#8aba5e"/>
+          <rect x="0" y="24" width="6" height="8" fill="#c8e6a0"/>
+          <rect x="8" y="24" width="6" height="8" fill="#8aba5e"/>
+          <polygon points="7,0 14,10 0,10" fill="#2d5a1b"/>
+          <polygon points="14,24 20,32 14,32" fill="#5a8a3a"/>
+          <rect x="15" y="10" width="17" height="22" fill="#2d5a1b" opacity="0.15"/>
+        </svg>
+        <span class="footer-logo-text">TAUGESA</span>
+      </div>
+      <p class="footer-tagline">KI-gestützte Energieerstberatung für Wohngebäude im Hochtaunuskreis, Hessen. Modern. Präzise. Kostenlos.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Leistungen</h4>
+      <a href="#">KI-Erstberatung</a>
+      <a href="#">iSFP-Erstellung</a>
+      <a href="#">Fördermittelberatung</a>
+      <a href="#">Vor-Ort-Begehung</a>
+    </div>
+    <div class="footer-col">
+      <h4>Rechtliches</h4>
+      <a href="#">Impressum</a>
+      <a href="#">Datenschutz</a>
+      <a href="#">Disclaimer</a>
+      <a href="mailto:info@taugesa.de">Kontakt</a>
+    </div>
+  </div>
+  <div class="footer-disclaimer">
+    <strong>Haftungsausschluss:</strong> Die auf dieser Website angebotene KI-Energieerstberatung stellt keine zertifizierte Energieberatung im Sinne des GEG (Gebäudeenergiegesetz) dar und begründet keinen Rechtsanspruch auf Förderungen. Es handelt sich um ein kostenloses Orientierungswerkzeug. Für verbindliche Energieausweise, Fördermittelbeantragung und individuelle Sanierungsfahrpläne (iSFP) ist zwingend ein bei der BAFA gelisteter zugelassener Energieberater hinzuzuziehen.
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 TAUGESA Energieberatung – Hochtaunuskreis, Hessen</span>
+    <span>Alle Rechte vorbehalten</span>
+  </div>
+</footer>
+
+<script>
+// ==================== THREE.JS HERO SCENE ====================
+(function initThree() {
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 2, 8);
+  camera.lookAt(0, 0.5, 0);
+
+  // Lighting
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+  scene.add(ambientLight);
+  const dirLight = new THREE.DirectionalLight(0x8aba5e, 1.2);
+  dirLight.position.set(5, 8, 5);
+  scene.add(dirLight);
+  const dirLight2 = new THREE.DirectionalLight(0xffffff, 0.4);
+  dirLight2.position.set(-5, 3, -5);
+  scene.add(dirLight2);
+
+  // House group
+  const houseGroup = new THREE.Group();
+  scene.add(houseGroup);
+
+  // House body
+  const bodyGeo = new THREE.BoxGeometry(2.6, 2, 2.2);
+  const bodyMat = new THREE.MeshPhongMaterial({ color: 0xf0f4ec, specular: 0xc8e6a0, shininess: 30 });
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  body.position.y = 1;
+  houseGroup.add(body);
+
+  // Roof
+  const roofGeo = new THREE.ConeGeometry(2.1, 1.4, 4);
+  const roofMat = new THREE.MeshPhongMaterial({ color: 0x2d5a1b, specular: 0x5a8a3a, shininess: 40 });
+  const roof = new THREE.Mesh(roofGeo, roofMat);
+  roof.position.y = 2.7;
+  roof.rotation.y = Math.PI / 4;
+  houseGroup.add(roof);
+
+  // Windows (glowing panels)
+  const winGeo = new THREE.PlaneGeometry(0.5, 0.5);
+  const winMat = new THREE.MeshPhongMaterial({ color: 0x8aba5e, emissive: 0x5a8a3a, emissiveIntensity: 0.3, transparent: true, opacity: 0.9 });
+  [[-0.6, 1.1, 1.11], [0.6, 1.1, 1.11], [-0.6, 0.3, 1.11], [0.6, 0.3, 1.11]].forEach(([x, y, z]) => {
+    const win = new THREE.Mesh(winGeo, winMat);
+    win.position.set(x, y, z);
+    houseGroup.add(win);
+  });
+
+  // Door
+  const doorGeo = new THREE.BoxGeometry(0.5, 0.8, 0.02);
+  const doorMat = new THREE.MeshPhongMaterial({ color: 0x2d5a1b });
+  const door = new THREE.Mesh(doorGeo, doorMat);
+  door.position.set(0, 0.4, 1.12);
+  houseGroup.add(door);
+
+  // Ground plane
+  const groundGeo = new THREE.CircleGeometry(6, 32);
+  const groundMat = new THREE.MeshPhongMaterial({ color: 0xe8f0e0, transparent: true, opacity: 0.5 });
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0;
+  scene.add(ground);
+
+  // PARTICLES – heat/energy flow
+  const particleCount = 120;
+  const positions = new Float32Array(particleCount * 3);
+  const particleSpeeds = [];
+  const particleColors = new Float32Array(particleCount * 3);
+
+  for (let i = 0; i < particleCount; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = Math.random() * 2.5;
+    positions[i * 3] = Math.cos(angle) * radius;
+    positions[i * 3 + 1] = Math.random() * 4;
+    positions[i * 3 + 2] = Math.sin(angle) * radius;
+    particleSpeeds.push({ speed: 0.005 + Math.random() * 0.015, offset: Math.random() * Math.PI * 2, r: radius, angle });
+    // Color: green to light green
+    const t = Math.random();
+    particleColors[i * 3] = 0.35 + t * 0.2;
+    particleColors[i * 3 + 1] = 0.55 + t * 0.2;
+    particleColors[i * 3 + 2] = 0.1 + t * 0.15;
+  }
+
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  pGeo.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
+  const pMat = new THREE.PointsMaterial({ size: 0.06, vertexColors: true, transparent: true, opacity: 0.7, sizeAttenuation: true });
+  const particles = new THREE.Points(pGeo, pMat);
+  scene.add(particles);
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.008;
+
+    // Rotate house gently
+    houseGroup.rotation.y = Math.sin(t * 0.3) * 0.25;
+    houseGroup.position.y = Math.sin(t * 0.5) * 0.05;
+
+    // Animate particles
+    const pos = pGeo.attributes.position.array;
+    for (let i = 0; i < particleCount; i++) {
+      const ps = particleSpeeds[i];
+      pos[i * 3 + 1] += ps.speed;
+      if (pos[i * 3 + 1] > 5) {
+        pos[i * 3 + 1] = 0;
+        const newAngle = Math.random() * Math.PI * 2;
+        const newR = Math.random() * 2.5;
+        pos[i * 3] = Math.cos(newAngle) * newR;
+        pos[i * 3 + 2] = Math.sin(newAngle) * newR;
+      }
+    }
+    pGeo.attributes.position.needsUpdate = true;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+  });
+})();
+
+// ==================== NAV SCROLL ====================
+window.addEventListener('scroll', () => {
+  document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ==================== SCROLL REVEAL ====================
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// ==================== SLIDER HELPERS ====================
+function updateSlider(input, valId, suffix) {
+  const val = parseInt(input.value);
+  // Don't apply locale formatting for year values (no thousands separator)
+  const formatted = (valId === 'yearVal') ? val.toString() : val.toLocaleString('de-DE');
+  document.getElementById(valId).textContent = formatted + suffix;
+  const pct = (val - input.min) / (input.max - input.min) * 100;
+  input.style.background = `linear-gradient(to right,var(--green-mid) 0%,var(--green-mid) ${pct}%,var(--grey-200) ${pct}%,var(--grey-200) 100%)`;
+}
+function updateEnergySlider(input) {
+  const val = parseInt(input.value);
+  document.getElementById('energyVal').textContent = val.toLocaleString('de-DE') + ' kWh';
+  const pct = (val - input.min) / (input.max - input.min) * 100;
+  input.style.background = `linear-gradient(to right,var(--green-mid) 0%,var(--green-mid) ${pct}%,var(--grey-200) ${pct}%,var(--grey-200) 100%)`;
+}
+// Init sliders
+['constructionYear','livingArea','floors','heatingAge','energyConsumption','roofArea'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) { el.dispatchEvent(new Event('input')); }
+});
+
+// ==================== WIZARD STATE ====================
+let currentStep = 0;
+const TOTAL_STEPS = 6;
+
+function updateWizardUI() {
+  document.querySelectorAll('.wizard-step').forEach((s, i) => s.classList.toggle('active', i === currentStep));
+  document.querySelectorAll('.step-label').forEach((l, i) => {
+    l.classList.remove('active','done');
+    if (i === currentStep) l.classList.add('active');
+    else if (i < currentStep) l.classList.add('done');
+  });
+  const pct = ((currentStep + 1) / TOTAL_STEPS * 100).toFixed(1);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('step-counter').textContent = `Schritt ${currentStep + 1} von ${TOTAL_STEPS}`;
+  document.getElementById('btn-back').style.display = currentStep === 0 ? 'none' : '';
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.textContent = currentStep === TOTAL_STEPS - 1 ? 'Analyse starten ✓' : 'Weiter →';
+}
+
+function nextStep() {
+  if (currentStep < TOTAL_STEPS - 1) {
+    currentStep++;
+    updateWizardUI();
+  } else {
+    startAnalysis();
+  }
+}
+function prevStep() {
+  if (currentStep > 0) { currentStep--; updateWizardUI(); }
+}
+function scrollToWizard() {
+  document.getElementById('wizard-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ==================== DATA COLLECTION ====================
+function collectData() {
+  const radioVal = (name) => { const el = document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : null; };
+  const checkVals = (name) => Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(e => e.value);
+  return {
+    buildingType: radioVal('buildingType') || 'EFH',
+    constructionYear: parseInt(document.getElementById('constructionYear').value),
+    livingArea: parseInt(document.getElementById('livingArea').value),
+    floors: parseInt(document.getElementById('floors').value),
+    renovations: checkVals('renovation'),
+    heatingType: radioVal('heatingType') || 'gas',
+    heatingAge: parseInt(document.getElementById('heatingAge').value),
+    hotWater: document.getElementById('hotWater').value,
+    heatingEfficiency: radioVal('heatingEfficiency') || 'medium',
+    energyConsumption: parseInt(document.getElementById('energyConsumption').value),
+    heatingBehavior: radioVal('heatingBehavior') || 'medium',
+    windows: radioVal('windows') || 'double_old',
+    roofInsulation: document.getElementById('roofInsulation').value,
+    facadeInsulation: document.getElementById('facadeInsulation').value,
+    basementInsulation: document.getElementById('basementInsulation').value,
+    roofOrientation: radioVal('roofOrientation') || 'south',
+    roofArea: parseInt(document.getElementById('roofArea').value),
+    pvExisting: radioVal('pvExisting') || 'no',
+    shading: document.getElementById('shading').value,
+    goals: checkVals('goal'),
+    budget: radioVal('budget') || 'medium',
+    timeline: document.getElementById('timeline').value,
+  };
+}
+
+// ==================== AI ENERGY LOGIC ====================
+function analyzeBuilding(data) {
+  // 1. Base specific energy demand by year [kWh/m²a]
+  let baseSpecific;
+  const y = data.constructionYear;
+  if (y < 1950) baseSpecific = 280;
+  else if (y < 1969) baseSpecific = 240;
+  else if (y < 1979) baseSpecific = 200;
+  else if (y < 1984) baseSpecific = 175;
+  else if (y < 1995) baseSpecific = 155;
+  else if (y < 2002) baseSpecific = 125;
+  else if (y < 2009) baseSpecific = 95;
+  else if (y < 2016) baseSpecific = 75;
+  else if (y < 2021) baseSpecific = 55;
+  else baseSpecific = 40;
+
+  // 2. Renovation adjustments
+  const reno = data.renovations;
+  let renoFactor = 1.0;
+  if (reno.includes('insulation') || reno.includes('roof')) renoFactor -= 0.12;
+  if (reno.includes('facade')) renoFactor -= 0.10;
+  if (reno.includes('windows')) renoFactor -= 0.08;
+  if (reno.includes('heating')) renoFactor -= 0.10;
+  if (reno.includes('basement')) renoFactor -= 0.05;
+  if (reno.includes('none')) renoFactor = 1.0;
+  baseSpecific *= Math.max(renoFactor, 0.5);
+
+  // 3. Envelope quality adjustments
+  const windowPenalties = { single: 1.18, double_old: 1.08, double_new: 1.0, triple: 0.92 };
+  const roofPenalties = { none: 1.15, thin: 1.08, medium: 1.03, good: 0.97, excellent: 0.9 };
+  const facadePenalties = { none: 1.12, wdvs_thin: 1.05, wdvs_medium: 0.97, wdvs_good: 0.9, unknown: 1.08 };
+  const basementPenalties = { none: 1.06, partial: 1.02, good: 0.97, na: 1.0 };
+  const envelopeFactor = (windowPenalties[data.windows] || 1) * (roofPenalties[data.roofInsulation] || 1) * (facadePenalties[data.facadeInsulation] || 1) * (basementPenalties[data.basementInsulation] || 1);
+  baseSpecific *= envelopeFactor;
+
+  // 4. Heating behavior
+  const behaviorFactors = { low: 0.9, medium: 1.0, high: 1.12 };
+  baseSpecific *= behaviorFactors[data.heatingBehavior] || 1;
+
+  // 5. Compute estimated total demand
+  const estimatedDemand = Math.round(baseSpecific * data.livingArea);
+
+  // 6. Compare with actual consumption
+  const actualSpecific = data.energyConsumption / data.livingArea;
+
+  // Use weighted average
+  const effectiveSpecific = (baseSpecific * 0.6 + actualSpecific * 0.4);
+
+  // 7. Efficiency class
+  let effClass, effScore, effColor;
+  if (effectiveSpecific < 30) { effClass = 'A+'; effScore = 98; effColor = '#00c864'; }
+  else if (effectiveSpecific < 50) { effClass = 'A'; effScore = 90; effColor = '#28b464'; }
+  else if (effectiveSpecific < 75) { effClass = 'B'; effScore = 78; effColor = '#64c832'; }
+  else if (effectiveSpecific < 100) { effClass = 'C'; effScore = 64; effColor = '#c8c800'; }
+  else if (effectiveSpecific < 130) { effClass = 'D'; effScore = 50; effColor = '#e09600'; }
+  else if (effectiveSpecific < 160) { effClass = 'E'; effScore = 38; effColor = '#e06400'; }
+  else if (effectiveSpecific < 200) { effClass = 'F'; effScore = 25; effColor = '#c83200'; }
+  else if (effectiveSpecific < 250) { effClass = 'G'; effScore = 15; effColor = '#a00000'; }
+  else { effClass = 'H'; effScore = 8; effColor = '#640000'; }
+
+  // 8. Heat loss breakdown (approximate)
+  const totalHeatLoss = 100;
+  const heatLoss = {
+    'Außenwände': data.facadeInsulation === 'none' ? 30 : data.facadeInsulation === 'wdvs_thin' ? 22 : 16,
+    'Dach / oberste Decke': data.roofInsulation === 'none' ? 22 : data.roofInsulation === 'thin' ? 16 : 10,
+    'Fenster &amp; Türen': data.windows === 'single' ? 24 : data.windows === 'double_old' ? 18 : data.windows === 'double_new' ? 13 : 8,
+    'Kellerdecke / Boden': data.basementInsulation === 'none' ? 12 : 6,
+    'Lüftungsverluste': 12,
+  };
+  // Normalize
+  const sum = Object.values(heatLoss).reduce((a, b) => a + b, 0);
+  Object.keys(heatLoss).forEach(k => heatLoss[k] = Math.round(heatLoss[k] / sum * 100));
+
+  // 9. Savings potential
+  const targetSpecific = 60; // ambitious but realistic after full renovation
+  const savingsPct = Math.max(0, Math.round((effectiveSpecific - targetSpecific) / effectiveSpecific * 100));
+  const annualEnergyCost = data.energyConsumption * getEnergyPrice(data.heatingType);
+  const savingsAmount = Math.round(annualEnergyCost * savingsPct / 100);
+  const savingsLow = Math.round(savingsAmount * 0.5);
+  const savingsHigh = Math.round(savingsAmount * 1.2);
+
+  // 10. CO2
+  const co2PerKwh = getCO2Factor(data.heatingType);
+  const co2Annual = Math.round(data.energyConsumption * co2PerKwh / 1000); // tonnes
+  const co2Saving = Math.round(co2Annual * savingsPct / 100);
+
+  // 11. PV potential
+  const pvOrientationFactor = { south: 1.0, sw_se: 0.87, east_west: 0.72, north: 0.45 };
+  const pvFactor = pvOrientationFactor[data.roofOrientation] || 1;
+  const shadingFactor = { none: 1.0, partial: 0.8, heavy: 0.55 }[data.shading] || 1;
+  const usableRoofArea = data.roofArea * 0.6;
+  const pvKwp = Math.round(usableRoofArea * 0.18 * pvFactor * shadingFactor * 10) / 10;
+  const pvYield = Math.round(pvKwp * 950 * pvFactor * shadingFactor);
+
+  // 12. Urgency
+  let urgency = 'niedrig';
+  if (effectiveSpecific > 160 || data.heatingAge > 20 || data.windows === 'single') urgency = 'hoch';
+  else if (effectiveSpecific > 100 || data.heatingAge > 12) urgency = 'mittel';
+
+  // 13. Recommendations
+  const recommendations = buildRecommendations(data, effectiveSpecific, effClass);
+
+  return {
+    effectiveSpecific: Math.round(effectiveSpecific),
+    effClass, effScore, effColor,
+    heatLoss,
+    savingsLow, savingsHigh,
+    co2Annual, co2Saving,
+    pvKwp, pvYield,
+    urgency,
+    recommendations,
+    estimatedDemand,
+    actualSpecific: Math.round(actualSpecific),
+  };
+}
+
+function getEnergyPrice(type) {
+  const prices = { gas: 0.12, oil: 0.11, heatpump: 0.04, district: 0.10, electric: 0.30, pellet: 0.065 };
+  return prices[type] || 0.12;
+}
+function getCO2Factor(type) {
+  const factors = { gas: 0.201, oil: 0.266, heatpump: 0.07, district: 0.15, electric: 0.380, pellet: 0.025 };
+  return factors[type] || 0.2;
+}
+
+function buildRecommendations(data, specific, effClass) {
+  const recs = [];
+
+  // Heating
+  if (['gas','oil','electric'].includes(data.heatingType) && data.heatingAge > 15) {
+    recs.push({
+      priority: 'Hoch', icon: '🔥',
+      title: 'Heizungsanlage ersetzen (Wärmepumpe)',
+      desc: `Ihre ${data.heatingAge} Jahre alte Heizungsanlage ist technisch veraltet. Eine moderne Luft-Wasser-Wärmepumpe erreicht einen COP von 3–4 und reduziert Ihre Heizkosten erheblich. Besonders wirtschaftlich in Kombination mit PV.`,
+      investment: data.heatingType === 'oil' ? 'Mittel (18.000–28.000 €)' : 'Mittel (15.000–25.000 €)',
+      savings: '30–50% Heizkosten',
+      subsidy: 'BAFA bis 70%'
+    });
+  } else if (['gas','oil'].includes(data.heatingType) && data.heatingAge > 8) {
+    recs.push({
+      priority: 'Mittel', icon: '🔧',
+      title: 'Heizungsoptimierung prüfen',
+      desc: `Ihre Heizungsanlage hat Optimierungspotenzial. Ein hydraulischer Abgleich, Pumpentausch und smarte Thermostatsteuerung können bis zu 15% Energie einsparen, ohne die Anlage zu ersetzen.`,
+      investment: 'Niedrig (500–2.500 €)',
+      savings: '8–15% Heizkosten',
+      subsidy: 'KfW-Förderung möglich'
+    });
+  }
+
+  // Facade
+  if (['none','wdvs_thin','unknown'].includes(data.facadeInsulation) && data.constructionYear < 1995) {
+    recs.push({
+      priority: specific > 150 ? 'Hoch' : 'Mittel', icon: '🧱',
+      title: 'Fassadendämmung (WDVS)',
+      desc: `Die Außenwände sind ein Hauptwärmebrücke Ihres Gebäudes. Ein Wärmedämmverbundsystem (WDVS) mit 16–20 cm Dicke reduziert Wärmeverluste durch die Fassade um bis zu 80%. Ideal in Kombination mit Fensterserneuerung.`,
+      investment: 'Hoch (150–250 €/m² Fassade)',
+      savings: '20–35% Heizkosten',
+      subsidy: 'KfW BEG 15–20% Zuschuss'
+    });
+  }
+
+  // Roof
+  if (['none','thin'].includes(data.roofInsulation)) {
+    recs.push({
+      priority: specific > 130 ? 'Hoch' : 'Mittel', icon: '🏗️',
+      title: 'Dach- / Dachbodendämmung',
+      desc: `Eine ungedämmte oder schlecht gedämmte oberste Geschossdecke oder Dachschräge ist einer der kostengünstigsten Eingriffe mit höchster Wirkung. Zieldämmstärke: mind. 24 cm (KfW-Standard).`,
+      investment: 'Niedrig bis Mittel (5.000–20.000 €)',
+      savings: '12–22% Heizkosten',
+      subsidy: 'KfW BEG Einzelmaßnahme'
+    });
+  }
+
+  // Windows
+  if (['single','double_old'].includes(data.windows)) {
+    recs.push({
+      priority: data.windows === 'single' ? 'Hoch' : 'Mittel', icon: '🪟',
+      title: 'Fenstertausch (Dreifachverglasung)',
+      desc: `${data.windows === 'single' ? 'Einfachverglaste Fenster verlieren extrem viel Wärme und sind ein erhebliches Komfortproblem.' : 'Ältere Doppelfenster haben einen U-Wert von 1,8–3,0 W/(m²K).'} Moderne Dreifachverglasung erreicht U-Werte von 0,6–0,9 W/(m²K) und steigert den Wohnkomfort deutlich.`,
+      investment: 'Mittel (400–900 €/Fenster)',
+      savings: '10–20% Heizkosten',
+      subsidy: 'KfW BEG Einzelmaßnahme'
+    });
+  }
+
+  // PV
+  if (data.pvExisting === 'no' && data.roofOrientation !== 'north' && data.roofArea > 30) {
+    recs.push({
+      priority: 'Mittel', icon: '☀️',
+      title: 'Photovoltaikanlage installieren',
+      desc: `Ihre Dachausrichtung und -fläche eignen sich für PV. Eine Anlage mit ca. ${Math.round(data.roofArea * 0.6 * 0.18 * 0.9 * 10) / 10} kWp würde jährlich ca. ${Math.round(data.roofArea * 0.6 * 0.18 * 0.9 * 950)} kWh erzeugen. In Kombination mit einer Wärmepumpe besonders effektiv.`,
+      investment: 'Mittel (1.200–1.600 €/kWp)',
+      savings: '30–60% Stromkosten',
+      subsidy: 'EEG-Einspeisevergütung'
+    });
+  }
+
+  // Basement
+  if (data.basementInsulation === 'none' && data.livingArea > 80) {
+    recs.push({
+      priority: 'Niedrig', icon: '⬇️',
+      title: 'Kellerdeckendämmung',
+      desc: `Die Dämmung der obersten Kellerdecke ist eine kostengünstige Maßnahme mit guter Wirkung. Dämmplatten (10–15 cm) können von unten an die Kellerdecke geklebt werden – ohne Einschränkung der Wohnfläche.`,
+      investment: 'Niedrig (20–50 €/m²)',
+      savings: '5–10% Heizkosten',
+      subsidy: 'KfW BEG Einzelmaßnahme'
+    });
+  }
+
+  if (recs.length === 0) {
+    recs.push({
+      priority: 'Niedrig', icon: '✅',
+      title: 'Ihr Gebäude ist gut saniert',
+      desc: 'Basierend auf Ihren Angaben befindet sich Ihr Gebäude in einem guten energetischen Zustand. Dennoch lohnt sich eine Feinoptimierung durch Smart-Home-Heizungssteuerung und ggf. PV-Anlage.',
+      investment: 'Gering',
+      savings: '5–15%',
+      subsidy: 'Diverses möglich'
+    });
+  }
+
+  return recs;
+}
+
+// ==================== ANALYSIS FLOW ====================
+function startAnalysis() {
+  const loadingScreen = document.getElementById('loading-screen');
+  loadingScreen.classList.add('visible');
+
+  const steps = ['ls-1','ls-2','ls-3','ls-4','ls-5','ls-6'];
+  const delays = [400, 900, 1500, 2100, 2700, 3200];
+
+  steps.forEach((id, i) => {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      el.classList.add('active');
+      el.querySelector('.loading-check').textContent = '✓';
+      if (i > 0) {
+        const prev = document.getElementById(steps[i-1]);
+        prev.classList.add('done');
+        prev.classList.remove('active');
+      }
+    }, delays[i]);
+  });
+
+  setTimeout(() => {
+    const data = collectData();
+    const result = analyzeBuilding(data);
+    loadingScreen.classList.remove('visible');
+    showResults(data, result);
+  }, 4200);
+}
+
+// ==================== SHOW RESULTS ====================
+function showResults(data, result) {
+  const section = document.getElementById('results-section');
+  section.classList.add('visible');
+  section.scrollIntoView({ behavior: 'smooth' });
+
+  // Title
+  const buildingLabels = { EFH:'Einfamilienhaus', DHH:'Doppelhaushälfte', RH:'Reihenhaus', MFH:'Mehrfamilienhaus', WEG:'WEG / Wohnungseigentümergemeinschaft', IND:'Industriegebäude', KOM:'Kommunales Nichtwohngebäude' };
+  document.getElementById('results-title').textContent = `Energiebericht – ${buildingLabels[data.buildingType] || 'Ihr Gebäude'} (${data.constructionYear})`;
+
+  // Exec summary
+  document.getElementById('summary-text-1').textContent =
+    `Ihr ${buildingLabels[data.buildingType] || 'Gebäude'} aus dem Jahr ${data.constructionYear} mit ${data.livingArea} m² Wohnfläche erreicht nach unserer KI-Analyse die Energieeffizienzklasse ${result.effClass} mit einem spezifischen Energieverbrauch von ca. ${result.effectiveSpecific} kWh/m²a. ${result.effectiveSpecific > 150 ? 'Dies liegt deutlich über dem aktuellen deutschen Neubaustandard und weist auf erhebliches Sanierungspotenzial hin.' : result.effectiveSpecific > 80 ? 'Es besteht moderates Sanierungspotenzial.' : 'Ihr Gebäude ist bereits in einem guten energetischen Zustand.'}`;
+  document.getElementById('summary-text-2').textContent =
+    `Durch gezielte Sanierungsmaßnahmen könnten Sie jährlich zwischen ${result.savingsLow.toLocaleString('de-DE')} € und ${result.savingsHigh.toLocaleString('de-DE')} € an Energiekosten einsparen und Ihren CO₂-Ausstoß um ca. ${result.co2Saving} Tonnen pro Jahr reduzieren. ${result.recommendations.length > 0 ? `Die wichtigste Einzelmaßnahme ist: ${result.recommendations[0].title}.` : ''}`;
+
+  // Urgency
+  const urgencyEl = document.getElementById('urgency-badge');
+  urgencyEl.className = 'urgency-badge urgency-' + result.urgency;
+  const urgencyLabels = { hoch: '⚠️ Hoch – baldige Maßnahmen empfohlen', mittel: '🔶 Mittel – Sanierung in 1–3 Jahren planen', niedrig: '✅ Niedrig – Optimierungen möglich' };
+  urgencyEl.textContent = urgencyLabels[result.urgency];
+
+  // Draw gauge
+  setTimeout(() => drawGauge(result.effClass, result.effScore, result.effColor, result.effectiveSpecific), 300);
+
+  // Heat loss bars
+  const heatLossList = document.getElementById('heat-loss-list');
+  heatLossList.innerHTML = '';
+  const colors = ['#c83200','#e06400','#e09600','#c8c800','#64c832'];
+  Object.entries(result.heatLoss).forEach(([name, pct], i) => {
+    heatLossList.innerHTML += `
+      <div class="heat-loss-item">
+        <div class="heat-loss-header">
+          <span class="heat-loss-name">${name}</span>
+          <span class="heat-loss-pct">${pct}%</span>
+        </div>
+        <div class="heat-loss-track"><div class="heat-loss-bar" style="width:0%;background:${colors[i % colors.length]}" data-width="${pct}"></div></div>
+      </div>`;
+  });
+  setTimeout(() => {
+    document.querySelectorAll('.heat-loss-bar').forEach(b => { b.style.width = b.dataset.width + '%'; });
+  }, 600);
+
+  // Summary cards
+  document.getElementById('savings-value').textContent = `${result.savingsLow.toLocaleString('de-DE')}–${result.savingsHigh.toLocaleString('de-DE')} €`;
+  document.getElementById('co2-value').textContent = `−${result.co2Saving} t`;
+  document.getElementById('pv-value').textContent = data.pvExisting === 'yes' ? 'Vorhanden' : `${result.pvKwp} kWp`;
+
+  // Recommendations
+  const recList = document.getElementById('recommendations-list');
+  recList.innerHTML = '';
+  result.recommendations.forEach(rec => {
+    const pClass = `priority-${rec.priority.toLowerCase()}`;
+    recList.innerHTML += `
+      <div class="rec-card">
+        <div class="rec-priority ${pClass}">${rec.priority === 'Hoch' ? '!!!' : rec.priority === 'Mittel' ? '!!' : '!'}</div>
+        <div class="rec-content">
+          <div class="rec-title">${rec.icon} ${rec.title}</div>
+          <div class="rec-desc">${rec.desc}</div>
+          <div class="rec-meta">
+            <span class="rec-meta-item">💶 ${rec.investment}</span>
+            <span class="rec-meta-item">📉 Einsparung: ${rec.savings}</span>
+            <span class="rec-meta-item">🏛️ ${rec.subsidy}</span>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  // Re-trigger reveal for new elements
+  document.querySelectorAll('#results-section .reveal').forEach(el => {
+    revealObserver.observe(el);
+  });
+}
+
+// ==================== GAUGE ====================
+function drawGauge(effClass, score, color, specificEnergy) {
+  const canvas = document.getElementById('gaugeCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H - 20;
+  const R = Math.min(W, H * 1.8) / 2 - 10;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Background arc
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, Math.PI, 0);
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.stroke();
+
+  // Colored arc segments (H to A+)
+  const classes = [
+    { color: '#640000', pct: 0.1 },
+    { color: '#a00000', pct: 0.1 },
+    { color: '#c83200', pct: 0.1 },
+    { color: '#e06400', pct: 0.125 },
+    { color: '#e09600', pct: 0.125 },
+    { color: '#c8c800', pct: 0.125 },
+    { color: '#64c832', pct: 0.125 },
+    { color: '#28b464', pct: 0.1 },
+    { color: '#00c864', pct: 0.1 },
+  ];
+  let startAngle = Math.PI;
+  classes.forEach(c => {
+    const sweep = c.pct * Math.PI;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, startAngle, startAngle + sweep);
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = c.color;
+    ctx.stroke();
+    startAngle += sweep;
+  });
+
+  // Score needle
+  const needleAngle = Math.PI + (score / 100) * Math.PI;
+  const nx = cx + (R - 6) * Math.cos(needleAngle);
+  const ny = cy + (R - 6) * Math.sin(needleAngle);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(nx, ny);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Center dot
+  ctx.beginPath();
+  ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+
+  // Class label
+  document.getElementById('gauge-class-label').textContent = effClass;
+  document.getElementById('gauge-score-label').textContent = `Klasse ${effClass} · ca. ${specificEnergy} kWh/m²a`;
+}
+
+// ==================== INIT ====================
+updateWizardUI();
+</script>
+</body>
+</html>
